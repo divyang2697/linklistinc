@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linked List in C — Complete Notes</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg: #0f1117;
+  --bg2: #181c27;
+  --bg3: #1e2334;
+  --bg4: #252b3b;
+  --border: #2d3448;
+  --text: #e8eaf0;
+  --muted: #7a8299;
+  --accent: #6c8ef7;
+  --accent2: #4fd1c5;
+  --accent3: #f6ad55;
+  --accent4: #fc8181;
+  --accent5: #9f7aea;
+  --green: #68d391;
+  --pink: #f687b3;
+  --code-bg: #12151f;
+  --phase1: #6c8ef7;
+  --phase2: #4fd1c5;
+  --phase3: #f6ad55;
+  --phase4: #9f7aea;
+  --phase5: #68d391;
+  --phase6: #fc8181;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* ── Sidebar ── */
+#sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 260px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 100;
+  padding: 0 0 2rem;
+}
+#sidebar-header {
+  padding: 1.2rem 1.2rem 1rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+#sidebar nav a {
+  display: block;
+  padding: 6px 1.2rem 6px 1.4rem;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: all .15s;
+  border-left: 3px solid transparent;
+}
+#sidebar nav a:hover { color: var(--text); background: var(--bg3); }
+#sidebar nav a.phase { font-weight: 800; font-size: 13px; color: var(--text); margin-top: .6rem; padding-left: 1rem; }
+#sidebar nav a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(108,142,247,.07); }
+
+/* ── Main ── */
+#main {
+  margin-left: 260px;
+  padding: 2.5rem 2.5rem 6rem;
+  max-width: 960px;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 3rem 1rem 2.5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 3rem;
+}
+.hero h1 {
+  font-size: 38px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent5));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+  margin-bottom: .6rem;
+}
+.hero p { color: var(--muted); font-size: 16px; }
+.hero .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+.badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 100px; letter-spacing: .04em; }
+.b1 { background: rgba(108,142,247,.15); color: var(--phase1); }
+.b2 { background: rgba(79,209,197,.15); color: var(--phase2); }
+.b3 { background: rgba(246,173,85,.15); color: var(--phase3); }
+.b4 { background: rgba(159,122,234,.15); color: var(--phase4); }
+.b5 { background: rgba(104,211,145,.15); color: var(--phase5); }
+.b6 { background: rgba(252,129,129,.15); color: var(--phase6); }
+
+/* Sections */
+.phase-header {
+  display: flex; align-items: center; gap: 12px;
+  margin: 3rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+.phase-num { font-size: 11px; font-weight: 800; letter-spacing: .08em; opacity: .7; }
+.phase-title { font-size: 20px; font-weight: 900; }
+.ph1 { border-left: 4px solid var(--phase1); background: rgba(108,142,247,.06); }
+.ph2 { border-left: 4px solid var(--phase2); background: rgba(79,209,197,.06); }
+.ph3 { border-left: 4px solid var(--phase3); background: rgba(246,173,85,.06); }
+.ph4 { border-left: 4px solid var(--phase4); background: rgba(159,122,234,.06); }
+.ph5 { border-left: 4px solid var(--phase5); background: rgba(104,211,145,.06); }
+.ph6 { border-left: 4px solid var(--phase6); background: rgba(252,129,129,.06); }
+
+h2 { font-size: 18px; font-weight: 800; color: var(--text); margin: 2rem 0 .8rem; }
+h3 { font-size: 15px; font-weight: 700; color: var(--accent2); margin: 1.5rem 0 .6rem; }
+h4 { font-size: 14px; font-weight: 700; color: var(--accent3); margin: 1.2rem 0 .4rem; }
+p { margin-bottom: .8rem; }
+
+/* Cards */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  margin: 1rem 0;
+}
+.info-card { border-left: 3px solid var(--accent); background: rgba(108,142,247,.06); }
+.tip-card  { border-left: 3px solid var(--green); background: rgba(104,211,145,.06); }
+.warn-card { border-left: 3px solid var(--accent4); background: rgba(252,129,129,.06); }
+.concept-card { border-left: 3px solid var(--accent3); background: rgba(246,173,85,.06); }
+.exam-card { border-left: 3px solid var(--pink); background: rgba(246,135,179,.06); }
+
+.card-label {
+  font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; margin-bottom: .5rem;
+}
+.lbl-info  { color: var(--accent); }
+.lbl-tip   { color: var(--green); }
+.lbl-warn  { color: var(--accent4); }
+.lbl-concept { color: var(--accent3); }
+.lbl-exam  { color: var(--pink); }
+
+/* Visual diagrams */
+.visual {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.2rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 2;
+  overflow-x: auto;
+  margin: .8rem 0;
+  color: #a9b3d0;
+}
+.visual .node-val { color: var(--accent2); font-weight: 700; }
+.visual .arrow { color: var(--accent); }
+.visual .null-val { color: var(--accent4); font-weight: 700; }
+.visual .label { color: var(--accent3); font-weight: 700; }
+.visual .ptr { color: var(--accent5); }
+.visual .comment { color: var(--muted); font-style: italic; }
+
+/* Code blocks */
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.2rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.8;
+  overflow-x: auto;
+  margin: .8rem 0;
+  position: relative;
+}
+.code-label {
+  font-size: 10px; font-weight: 800; letter-spacing: .1em;
+  color: var(--muted); text-transform: uppercase; margin-bottom: .3rem;
+}
+.kw { color: #82aaff; font-weight: 600; }
+.type { color: #ffcb6b; }
+.fn { color: #82aaff; }
+.str { color: #c3e88d; }
+.cm { color: #546e7a; font-style: italic; }
+.num { color: #f78c6c; }
+.op { color: var(--accent2); }
+
+/* Algorithm steps */
+.algo {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
+  margin: .8rem 0;
+}
+.algo li {
+  counter-increment: step;
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--bg4);
+  font-size: 14px;
+}
+.algo li:last-child { border-bottom: none; }
+.algo li::before {
+  content: counter(step);
+  min-width: 24px; height: 24px;
+  background: var(--accent); color: #000;
+  border-radius: 50%; font-size: 11px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+
+/* Dry run table */
+.dry-table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: 13px; }
+.dry-table th { background: var(--bg4); color: var(--accent2); padding: 8px 12px; text-align: left; font-size: 11px; letter-spacing: .05em; border: 1px solid var(--border); }
+.dry-table td { padding: 7px 12px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.dry-table tr:nth-child(even) td { background: var(--bg3); }
+
+/* Comparison table */
+.comp-table { width: 100%; border-collapse: collapse; margin: .8rem 0; font-size: 13.5px; }
+.comp-table th { background: var(--bg4); color: var(--accent); padding: 10px 14px; border: 1px solid var(--border); font-size: 12px; letter-spacing: .04em; }
+.comp-table td { padding: 9px 14px; border: 1px solid var(--border); }
+.comp-table tr:nth-child(even) td { background: var(--bg3); }
+.comp-table .yes { color: var(--green); font-weight: 700; }
+.comp-table .no { color: var(--accent4); font-weight: 700; }
+.comp-table .partial { color: var(--accent3); font-weight: 700; }
+
+/* MCQ */
+.mcq { margin: .8rem 0; }
+.mcq-q { font-weight: 700; margin-bottom: .4rem; font-size: 14px; }
+.mcq-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: .2rem; }
+.mcq-opt { font-size: 13px; padding: 4px 8px; border-radius: 6px; background: var(--bg3); border: 1px solid var(--border); }
+.mcq-ans { font-size: 12px; color: var(--green); font-weight: 700; margin-top: 3px; }
+
+/* Viva */
+.viva-q { padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.viva-a { font-size: 13px; color: var(--muted); margin-top: 3px; padding-left: 1rem; }
+
+/* Inline code */
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: var(--bg4);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--accent2);
+}
+
+/* Checklist */
+.checklist { list-style: none; padding: 0; }
+.checklist li { padding: 4px 0; font-size: 14px; }
+.checklist li::before { content: '✓'; color: var(--green); font-weight: 800; margin-right: 8px; }
+.cross-list li::before { content: '✗'; color: var(--accent4); }
+
+/* Section divider */
+.divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+/* Sticky nav dots */
+#progress { position: fixed; right: 1.5rem; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 200; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all .2s; }
+.dot:hover, .dot.active { transform: scale(1.4); }
+.dot.p1 { background: var(--phase1); }
+.dot.p2 { background: var(--phase2); }
+.dot.p3 { background: var(--phase3); }
+.dot.p4 { background: var(--phase4); }
+.dot.p5 { background: var(--phase5); }
+.dot.p6 { background: var(--phase6); }
+
+/* Print */
+@media print {
+  #sidebar, #progress { display: none; }
+  #main { margin: 0; padding: 1rem; }
+  pre, .visual { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside id="sidebar">
+  <div id="sidebar-header">📚 LINKED LIST — COMPLETE NOTES</div>
+  <nav>
+    <a href="#phase1" class="phase" style="color:#6c8ef7">PHASE 1 — Foundation</a>
+    <a href="#p1-ds">What is Data Structure?</a>
+    <a href="#p1-array">Why Not Arrays?</a>
+    <a href="#p1-node">What is a Node?</a>
+    <a href="#p1-ptr">Pointer Basics</a>
+
+    <a href="#phase2" class="phase" style="color:#4fd1c5">PHASE 2 — SLL</a>
+    <a href="#p2-def">Definition + Analogy</a>
+    <a href="#p2-create">Create List</a>
+    <a href="#p2-display">Display</a>
+    <a href="#p2-ins-beg">Insert at Beginning</a>
+    <a href="#p2-ins-end">Insert at End</a>
+    <a href="#p2-ins-pos">Insert at Position</a>
+    <a href="#p2-del-beg">Delete from Beginning</a>
+    <a href="#p2-del-end">Delete from End</a>
+    <a href="#p2-del-pos">Delete from Position</a>
+    <a href="#p2-search">Search</a>
+    <a href="#p2-count">Count Nodes</a>
+    <a href="#p2-update">Update Value</a>
+
+    <a href="#phase3" class="phase" style="color:#f6ad55">PHASE 3 — DLL</a>
+    <a href="#p3-def">Concept + Node</a>
+    <a href="#p3-create">Create DLL</a>
+    <a href="#p3-display">Display</a>
+    <a href="#p3-ins">Insert</a>
+    <a href="#p3-del">Delete</a>
+
+    <a href="#phase4" class="phase" style="color:#9f7aea">PHASE 4 — CLL</a>
+    <a href="#p4-def">Concept</a>
+    <a href="#p4-ops">Operations</a>
+
+    <a href="#phase5" class="phase" style="color:#68d391">PHASE 5 — Comparison</a>
+    <a href="#p5-table">SLL vs DLL vs CLL</a>
+    <a href="#p5-complexity">Time Complexity</a>
+
+    <a href="#phase6" class="phase" style="color:#fc8181">PHASE 6 — Exam Prep</a>
+    <a href="#p6-imp">Important Questions</a>
+    <a href="#p6-viva">Viva Questions</a>
+    <a href="#p6-mcq">MCQs (20+)</a>
+    <a href="#p6-mistakes">Common Mistakes</a>
+  </nav>
+</aside>
+
+<!-- Progress dots -->
+<div id="progress">
+  <div class="dot p1" onclick="document.getElementById('phase1').scrollIntoView({behavior:'smooth'})" title="Phase 1"></div>
+  <div class="dot p2" onclick="document.getElementById('phase2').scrollIntoView({behavior:'smooth'})" title="Phase 2"></div>
+  <div class="dot p3" onclick="document.getElementById('phase3').scrollIntoView({behavior:'smooth'})" title="Phase 3"></div>
+  <div class="dot p4" onclick="document.getElementById('phase4').scrollIntoView({behavior:'smooth'})" title="Phase 4"></div>
+  <div class="dot p5" onclick="document.getElementById('phase5').scrollIntoView({behavior:'smooth'})" title="Phase 5"></div>
+  <div class="dot p6" onclick="document.getElementById('phase6').scrollIntoView({behavior:'smooth'})" title="Phase 6"></div>
+</div>
+
+<main id="main">
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Linked List in C</h1>
+  <p>SLL &nbsp;·&nbsp; DLL &nbsp;·&nbsp; CLL &nbsp;·&nbsp; Absolute Beginner → Advanced<br>Exam-Ready | Viva-Ready | Full Code</p>
+  <div class="badges">
+    <span class="badge b1">Phase 1: Foundation</span>
+    <span class="badge b2">Phase 2: SLL</span>
+    <span class="badge b3">Phase 3: DLL</span>
+    <span class="badge b4">Phase 4: CLL</span>
+    <span class="badge b5">Phase 5: Comparison</span>
+    <span class="badge b6">Phase 6: Exam Prep</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PHASE 1 — FOUNDATION
+═════════════════════════════════════════════ -->
+<div id="phase1" class="phase-header ph1">
+  <div>
+    <div class="phase-num">PHASE 1</div>
+    <div class="phase-title" style="color:var(--phase1)">Foundation — Concepts Before Code</div>
+  </div>
+</div>
+
+<h2 id="p1-ds">1.1 What is a Data Structure?</h2>
+<div class="card concept-card">
+  <div class="card-label lbl-concept">Simple Definition</div>
+  <p><strong>Data Structure</strong> = Data ko organize karne ka tarika (A way to store and organize data in computer memory so we can use it efficiently).</p>
+  <p>Think of it like: A <strong>almirah</strong> (wardrobe) — agar kapde ek hi dher mein rakh do, dhundhne mein time lagega. But agar properly drawers mein organize karo — shirt alag, pant alag — toh dhundhna easy ho jata hai. Same logic data structures mein!</p>
+</div>
+
+<div class="card info-card">
+  <div class="card-label lbl-info">Types</div>
+  <p><strong>Linear:</strong> Array, Linked List, Stack, Queue (ek ke baad ek, line mein)</p>
+  <p><strong>Non-Linear:</strong> Tree, Graph (hierarchy / network form mein)</p>
+</div>
+
+<h2 id="p1-array">1.2 Why Arrays Are Not Enough?</h2>
+<p>Array ek purana aur simple tarika hai. Kaam karta hai, lekin iske kuch bade limitations hain:</p>
+
+<div class="card warn-card">
+  <div class="card-label lbl-warn">Array Problems</div>
+  <ul class="cross-list checklist">
+    <li><strong>Fixed size</strong> — Array declare karte waqt size batana padta hai. Baad mein badha nahi sakte. (int arr[10] — sirf 10 elements)</li>
+    <li><strong>Insertion slow hai</strong> — Beech mein element insert karna ho toh baaki sab ko shift karna padta hai — O(n) time</li>
+    <li><strong>Deletion slow hai</strong> — Delete karne ke baad bhi shift karna padta hai</li>
+    <li><strong>Memory waste</strong> — Agar size 100 declare kiya aur sirf 10 use kiye — 90 slots waste hain</li>
+    <li><strong>Contiguous memory required</strong> — Ek saath itni jagah chahiye hoti hai memory mein</li>
+  </ul>
+</div>
+
+<div class="visual">
+<span class="label">Array [5 elements declared, 3 used]:</span>
+  Index: [  0  ][  1  ][  2  ][  3  ][  4  ]
+  Data:  [ 10  ][ 20  ][ 30  ][ --- ][ --- ]   ← 2 slots waste!
+
+<span class="label">Insert 15 between index 0 and 1:</span>
+  SHIFT:  30→[3],  20→[2]  then  15→[1]   ← sabko move karo!
+</div>
+
+<div class="card tip-card">
+  <div class="card-label lbl-tip">Solution = Linked List</div>
+  <p>Linked List mein size fix nahi hoti. Elements memory mein kahein bhi ho sakte hain — pointers ke through connected hote hain. Insert/Delete = sirf pointer change karo!</p>
+</div>
+
+<h2 id="p1-node">1.3 What is a Node?</h2>
+<p>Linked List ke har <strong>block ko Node kehte hain</strong>. Har node do cheezein store karta hai:</p>
+<ol style="margin-left:1.5rem; line-height:2.2">
+  <li><strong>Data</strong> — actual value jo store karni hai (jaise 10, 20, 30)</li>
+  <li><strong>Next (Pointer)</strong> — agle node ka address</li>
+</ol>
+
+<div class="visual">
+<span class="label">Node structure:</span>
+  ┌──────────┬──────────┐
+  │   DATA   │   NEXT   │
+  │   (10)   │  address │
+  └──────────┴──────────┘
+       ↑              ↑
+   actual value   pointer to next node
+</div>
+
+<div class="visual">
+<span class="label">3-node Singly Linked List:</span>
+
+  HEAD
+   │
+   ▼
+  ┌──────┬──────┐     ┌──────┬──────┐     ┌──────┬──────┐
+  │  10  │  ●───┼────►│  20  │  ●───┼────►│  30  │ NULL │
+  └──────┴──────┘     └──────┴──────┘     └──────┴──────┘
+  Node 1 (addr:100)   Node 2 (addr:200)   Node 3 (addr:300)
+
+  <span class="comment">● = pointer (address of next node)   NULL = list khatam</span>
+</div>
+
+<h2 id="p1-ptr">1.4 Pointer Basics — Very Simple!</h2>
+<div class="card concept-card">
+  <div class="card-label lbl-concept">Pointer kya hota hai?</div>
+  <p>Pointer ek variable hai jo kisi doosre variable ka <strong>address</strong> store karta hai.</p>
+  <p>Real life analogy: Aapke ghar ka <strong>address</strong> (like "A-45, Sector 12") ek pointer jaisa hai — address se ghar tak pahunch sakte ho, address itself ghar nahi hai.</p>
+</div>
+
+<pre><span class="cm">/* Basic Pointer Example */</span>
+<span class="type">int</span> x = <span class="num">10</span>;         <span class="cm">// normal variable, value = 10</span>
+<span class="type">int</span> *p;            <span class="cm">// pointer variable (stores address)</span>
+p = &amp;x;            <span class="cm">// p ab x ka address store kar raha hai</span>
+
+printf(<span class="str">"%d"</span>, x);   <span class="cm">// prints 10 (value of x)</span>
+printf(<span class="str">"%d"</span>, *p);  <span class="cm">// prints 10 (value AT address p = dereference)</span>
+printf(<span class="str">"%p"</span>, p);   <span class="cm">// prints address (like 0x7fff...)</span>
+</pre>
+
+<div class="visual">
+<span class="label">Memory mein:</span>
+
+  Variable x:  Address 1000  →  Value: 10
+  Pointer  p:  Address 2000  →  Value: 1000   ← x ka address store hai
+
+  *p means: "address 1000 pe ja, wahan ki value de do" = 10
+</div>
+
+<div class="card tip-card">
+  <div class="card-label lbl-tip">Key Points to Remember</div>
+  <ul class="checklist">
+    <li><code>&amp;x</code> means "address of x" (& = address-of operator)</li>
+    <li><code>*p</code> means "value at address stored in p" (* = dereference operator)</li>
+    <li>Pointer declare: <code>int *p;</code> (star type ke saath likhte hain)</li>
+    <li>NULL pointer = kisi cheez ko point nahi kar raha (0 address)</li>
+  </ul>
+</div>
+
+<hr class="divider">
+<!-- ════════════════════════════════════════════
+     PHASE 2 — SINGLY LINKED LIST
+═════════════════════════════════════════════ -->
+<div id="phase2" class="phase-header ph2">
+  <div>
+    <div class="phase-num">PHASE 2</div>
+    <div class="phase-title" style="color:var(--phase2)">Singly Linked List (SLL)</div>
+  </div>
+</div>
+
+<h2 id="p2-def">2.1 Definition + Real-Life Analogy</h2>
+<div class="card concept-card">
+  <div class="card-label lbl-concept">Definition</div>
+  <p>Singly Linked List ek linear data structure hai jisme har node sirf ek hi direction mein point karta hai — agle node ki taraf. Peeche jane ka koi raasta nahi hota.</p>
+</div>
+
+<div class="card info-card">
+  <div class="card-label lbl-info">Real-Life Analogies</div>
+  <p><strong>Train:</strong> Har dabba (node) agle dabbe se connected hai. Pehle dabba = HEAD. Aakhri dabbe ke baad kuch nahi = NULL. Sirf aage ja sakte ho, peeche nahi.</p>
+  <p><strong>Treasure Hunt Clue Chain:</strong> Pehli clue milti hai. Us mein likha hota hai agli clue kahan hai. Agle mein aur agle ki jagah — isi tarah chalta hai until NULL (koi aur clue nahi).</p>
+</div>
+
+<h3>Node Structure in C</h3>
+<pre><span class="cm">/* SLL Node Structure */</span>
+<span class="kw">struct</span> Node {
+    <span class="type">int</span> data;           <span class="cm">// data store hoga yahan</span>
+    <span class="kw">struct</span> Node *next;  <span class="cm">// agle node ka pointer</span>
+};
+
+<span class="cm">/* Pointer to head of list */</span>
+<span class="kw">struct</span> Node *head = NULL;  <span class="cm">// abhi list empty hai</span>
+</pre>
+
+<div class="visual">
+<span class="label">SLL Visual (3 nodes: 10 → 20 → 30):</span>
+
+  HEAD
+   │
+   ▼
+  ┌──────┬──────┐     ┌──────┬──────┐     ┌──────┬──────┐
+  │  10  │  ●───┼────►│  20  │  ●───┼────►│  30  │ NULL │
+  └──────┴──────┘     └──────┴──────┘     └──────┴──────┘
+  [data][next]         [data][next]         [data][next]
+</div>
+
+<!-- ─── CREATE ─── -->
+<h2 id="p2-create">2.2 Create a Node (malloc)</h2>
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>malloc() se nayi memory allocate karo (sizeof Node ke barabar)</li>
+  <li>Check karo — agar malloc NULL return kare (memory nahi mili) toh error do</li>
+  <li>Node ka data field set karo</li>
+  <li>Node ka next field NULL karo</li>
+  <li>Node ka address return karo</li>
+</ol>
+
+<pre><span class="cm">/* Create a new node */</span>
+<span class="kw">struct</span> Node* createNode(<span class="type">int</span> val) {
+    <span class="kw">struct</span> Node *newNode;
+    newNode = (<span class="kw">struct</span> Node*) malloc(<span class="kw">sizeof</span>(<span class="kw">struct</span> Node));
+    <span class="kw">if</span>(newNode == NULL) {
+        printf(<span class="str">"Memory nahi mili!\n"</span>);
+        <span class="kw">return</span> NULL;
+    }
+    newNode->data = val;   <span class="cm">// data set karo</span>
+    newNode->next = NULL;  <span class="cm">// next abhi NULL hai</span>
+    <span class="kw">return</span> newNode;
+}
+</pre>
+
+<div class="card tip-card">
+  <div class="card-label lbl-tip">malloc() kya karta hai?</div>
+  <p><code>malloc(sizeof(struct Node))</code> — runtime pe memory allocate karta hai heap mein. <code>sizeof(struct Node)</code> = kitne bytes chahiye ek node ke liye. Humein type-cast karna padta hai: <code>(struct Node*)</code></p>
+</div>
+
+<!-- ─── DISPLAY ─── -->
+<h2 id="p2-display">2.3 Display the List</h2>
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>ek temp pointer lo, head ke barabar karo</li>
+  <li>Jab tak temp NULL nahi, loop chalao</li>
+  <li>Har step pe temp->data print karo</li>
+  <li>temp = temp->next karo (agle node pe jao)</li>
+  <li>Loop khatam hone pe "NULL" print karo</li>
+</ol>
+
+<pre><span class="cm">/* Display entire list */</span>
+<span class="kw">void</span> display(<span class="kw">struct</span> Node *head) {
+    <span class="kw">struct</span> Node *temp = head;  <span class="cm">// temp = head se shuru</span>
+    <span class="kw">if</span>(head == NULL) {
+        printf(<span class="str">"List is empty!\n"</span>);
+        <span class="kw">return</span>;
+    }
+    printf(<span class="str">"HEAD -> "</span>);
+    <span class="kw">while</span>(temp != NULL) {
+        printf(<span class="str">"%d -> "</span>, temp->data);
+        temp = temp->next;  <span class="cm">// agle node pe jao</span>
+    }
+    printf(<span class="str">"NULL\n"</span>);
+}
+</pre>
+
+<h4>Dry Run (List: 10 → 20 → 30 → NULL)</h4>
+<table class="dry-table">
+  <tr><th>Step</th><th>temp</th><th>temp->data</th><th>Output so far</th></tr>
+  <tr><td>1</td><td>Node(10)</td><td>10</td><td>HEAD -> 10 -></td></tr>
+  <tr><td>2</td><td>Node(20)</td><td>20</td><td>HEAD -> 10 -> 20 -></td></tr>
+  <tr><td>3</td><td>Node(30)</td><td>30</td><td>HEAD -> 10 -> 20 -> 30 -></td></tr>
+  <tr><td>4</td><td>NULL</td><td>—</td><td>HEAD -> 10 -> 20 -> 30 -> NULL ✓</td></tr>
+</table>
+
+<!-- ─── INSERT BEGINNING ─── -->
+<h2 id="p2-ins-beg">2.4 Insert at Beginning</h2>
+<div class="visual">
+<span class="label">BEFORE: HEAD → [10] → [20] → [30] → NULL</span>
+<span class="label">Insert 5 at beginning:</span>
+
+  Step 1: New node banao: [5 | NULL]
+  Step 2: newNode->next = head    →  [5 | ●──→ 10]
+  Step 3: head = newNode          →  HEAD points to [5]
+
+<span class="label">AFTER:  HEAD → [5] → [10] → [20] → [30] → NULL</span>
+</div>
+
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>Naya node banao (createNode)</li>
+  <li>newNode->next = head (naya node ab purane head ko point karega)</li>
+  <li>head = newNode (head ab naye node pe aa gaya)</li>
+</ol>
+
+<pre><span class="cm">/* Insert at beginning — O(1) */</span>
+<span class="kw">void</span> insertAtBeginning(<span class="kw">struct</span> Node **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> Node *newNode = createNode(val);
+    newNode->next = *head;  <span class="cm">// naya node purane head ko point kare</span>
+    *head = newNode;        <span class="cm">// head ko update karo</span>
+    printf(<span class="str">"Inserted %d at beginning\n"</span>, val);
+}
+</pre>
+
+<div class="card warn-card">
+  <div class="card-label lbl-warn">Common Mistake</div>
+  <p>Agar <code>head = newNode</code> pehle kar diya aur <code>newNode->next = head</code> baad mein — toh head khud apne aap ko point karega (circular bug!). <strong>Hamesha pehle next set karo, phir head update karo.</strong></p>
+</div>
+
+<!-- ─── INSERT END ─── -->
+<h2 id="p2-ins-end">2.5 Insert at End</h2>
+<div class="visual">
+<span class="label">BEFORE: HEAD → [10] → [20] → [30] → NULL</span>
+<span class="label">Insert 40 at end:</span>
+
+  Step 1: New node: [40 | NULL]
+  Step 2: Traverse to last node (temp->next == NULL)
+          temp = [30 | NULL]  ← last node mil gaya
+  Step 3: temp->next = newNode → [30 | ●──→ 40 | NULL]
+
+<span class="label">AFTER:  HEAD → [10] → [20] → [30] → [40] → NULL</span>
+</div>
+
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>Naya node banao</li>
+  <li>Agar list empty hai (head == NULL) → head = newNode, return</li>
+  <li>temp pointer ko head pe rakho</li>
+  <li>Loop: jab tak temp->next != NULL, aage badhte raho</li>
+  <li>temp ab last node pe hai. temp->next = newNode</li>
+</ol>
+
+<pre><span class="cm">/* Insert at end — O(n) */</span>
+<span class="kw">void</span> insertAtEnd(<span class="kw">struct</span> Node **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> Node *newNode = createNode(val);
+    <span class="kw">struct</span> Node *temp;
+
+    <span class="kw">if</span>(*head == NULL) {        <span class="cm">// empty list</span>
+        *head = newNode;
+        <span class="kw">return</span>;
+    }
+
+    temp = *head;
+    <span class="kw">while</span>(temp->next != NULL) {  <span class="cm">// last node tak jao</span>
+        temp = temp->next;
+    }
+    temp->next = newNode;        <span class="cm">// last node ke baad jodo</span>
+    printf(<span class="str">"Inserted %d at end\n"</span>, val);
+}
+</pre>
+
+<!-- ─── INSERT POSITION ─── -->
+<h2 id="p2-ins-pos">2.6 Insert at Position</h2>
+<div class="visual">
+<span class="label">List: HEAD → [10] → [20] → [30] → NULL</span>
+<span class="label">Insert 15 at position 2 (1-indexed):</span>
+
+  Step 1: New node: [15 | NULL]
+  Step 2: Position 2 ka matlab: 1st node ke baad
+          temp = Node(10)  ← position-1 pe ruko
+  Step 3: newNode->next = temp->next  →  [15 | ●──→ 20]
+  Step 4: temp->next = newNode        →  [10 | ●──→ 15]
+
+<span class="label">AFTER: HEAD → [10] → [15] → [20] → [30] → NULL</span>
+</div>
+
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>Naya node banao</li>
+  <li>Agar position 1 hai → insertAtBeginning call karo</li>
+  <li>temp ko head pe rakhke (pos-1) steps chalao</li>
+  <li>Agar temp NULL ho gaya → invalid position</li>
+  <li>newNode->next = temp->next</li>
+  <li>temp->next = newNode</li>
+</ol>
+
+<pre><span class="cm">/* Insert at given position (1-indexed) — O(n) */</span>
+<span class="kw">void</span> insertAtPosition(<span class="kw">struct</span> Node **head, <span class="type">int</span> val, <span class="type">int</span> pos) {
+    <span class="kw">struct</span> Node *newNode = createNode(val);
+    <span class="kw">struct</span> Node *temp = *head;
+    <span class="type">int</span> i;
+
+    <span class="kw">if</span>(pos == <span class="num">1</span>) {
+        newNode->next = *head;
+        *head = newNode;
+        <span class="kw">return</span>;
+    }
+
+    <span class="cm">/* (pos-1) nodes aage jao */</span>
+    <span class="kw">for</span>(i = <span class="num">1</span>; i &lt; pos - <span class="num">1</span>; i++) {
+        <span class="kw">if</span>(temp == NULL) {
+            printf(<span class="str">"Invalid position!\n"</span>);
+            <span class="kw">return</span>;
+        }
+        temp = temp->next;
+    }
+
+    newNode->next = temp->next;  <span class="cm">// newNode → old next</span>
+    temp->next = newNode;        <span class="cm">// prev → newNode</span>
+    printf(<span class="str">"Inserted %d at position %d\n"</span>, val, pos);
+}
+</pre>
+
+<!-- ─── DELETE BEGINNING ─── -->
+<h2 id="p2-del-beg">2.7 Delete from Beginning</h2>
+<div class="visual">
+<span class="label">BEFORE: HEAD → [10] → [20] → [30] → NULL</span>
+<span class="label">Delete from beginning:</span>
+
+  Step 1: temp = head (Node 10 ka address save karo)
+  Step 2: head = head->next  (head ab Node 20 pe)
+  Step 3: free(temp)         (Node 10 ki memory free)
+
+<span class="label">AFTER:  HEAD → [20] → [30] → NULL</span>
+</div>
+
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>Agar list empty hai → error</li>
+  <li>temp = head (delete hone wale node ka address save karo)</li>
+  <li>head = head->next (head agle node pe le jao)</li>
+  <li>free(temp) (memory free karo)</li>
+</ol>
+
+<pre><span class="cm">/* Delete from beginning — O(1) */</span>
+<span class="kw">void</span> deleteFromBeginning(<span class="kw">struct</span> Node **head) {
+    <span class="kw">struct</span> Node *temp;
+    <span class="kw">if</span>(*head == NULL) {
+        printf(<span class="str">"List is empty!\n"</span>);
+        <span class="kw">return</span>;
+    }
+    temp = *head;          <span class="cm">// save old head</span>
+    *head = (*head)->next; <span class="cm">// head update karo</span>
+    printf(<span class="str">"Deleted: %d\n"</span>, temp->data);
+    free(temp);            <span class="cm">// memory free karo</span>
+}
+</pre>
+
+<!-- ─── DELETE END ─── -->
+<h2 id="p2-del-end">2.8 Delete from End</h2>
+<div class="visual">
+<span class="label">BEFORE: HEAD → [10] → [20] → [30] → NULL</span>
+<span class="label">Delete from end:</span>
+
+  Step 1: temp = Node(10), prev = NULL
+  Step 2: Walk until temp->next == NULL
+          prev = Node(20),  temp = Node(30)  ← last node
+  Step 3: prev->next = NULL   (Node 20 ka next NULL ho gaya)
+  Step 4: free(temp)          (Node 30 free)
+
+<span class="label">AFTER:  HEAD → [10] → [20] → NULL</span>
+</div>
+
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>Agar empty → error</li>
+  <li>Agar sirf ek node hai → head = NULL, free karo</li>
+  <li>prev aur temp dono pointers use karo</li>
+  <li>Jab tak temp->next != NULL: prev = temp, temp = temp->next</li>
+  <li>prev->next = NULL; free(temp)</li>
+</ol>
+
+<pre><span class="cm">/* Delete from end — O(n) */</span>
+<span class="kw">void</span> deleteFromEnd(<span class="kw">struct</span> Node **head) {
+    <span class="kw">struct</span> Node *temp = *head;
+    <span class="kw">struct</span> Node *prev = NULL;
+
+    <span class="kw">if</span>(*head == NULL) {
+        printf(<span class="str">"List is empty!\n"</span>);
+        <span class="kw">return</span>;
+    }
+    <span class="kw">if</span>((*head)->next == NULL) {   <span class="cm">// sirf ek node</span>
+        printf(<span class="str">"Deleted: %d\n"</span>, (*head)->data);
+        free(*head);
+        *head = NULL;
+        <span class="kw">return</span>;
+    }
+
+    <span class="kw">while</span>(temp->next != NULL) {   <span class="cm">// last node tak jao</span>
+        prev = temp;
+        temp = temp->next;
+    }
+    printf(<span class="str">"Deleted: %d\n"</span>, temp->data);
+    prev->next = NULL;  <span class="cm">// last se pehle wala ab last ban gaya</span>
+    free(temp);
+}
+</pre>
+
+<!-- ─── DELETE POSITION ─── -->
+<h2 id="p2-del-pos">2.9 Delete from Position</h2>
+<pre><span class="cm">/* Delete from given position (1-indexed) — O(n) */</span>
+<span class="kw">void</span> deleteFromPosition(<span class="kw">struct</span> Node **head, <span class="type">int</span> pos) {
+    <span class="kw">struct</span> Node *temp = *head;
+    <span class="kw">struct</span> Node *prev = NULL;
+    <span class="type">int</span> i;
+
+    <span class="kw">if</span>(*head == NULL) {
+        printf(<span class="str">"List is empty!\n"</span>);
+        <span class="kw">return</span>;
+    }
+    <span class="kw">if</span>(pos == <span class="num">1</span>) {
+        *head = temp->next;
+        printf(<span class="str">"Deleted: %d\n"</span>, temp->data);
+        free(temp);
+        <span class="kw">return</span>;
+    }
+
+    <span class="kw">for</span>(i = <span class="num">1</span>; i &lt; pos; i++) {
+        <span class="kw">if</span>(temp == NULL) {
+            printf(<span class="str">"Invalid position!\n"</span>);
+            <span class="kw">return</span>;
+        }
+        prev = temp;
+        temp = temp->next;
+    }
+
+    prev->next = temp->next;  <span class="cm">// bridge banao (skip node)</span>
+    printf(<span class="str">"Deleted: %d\n"</span>, temp->data);
+    free(temp);
+}
+</pre>
+
+<!-- ─── SEARCH ─── -->
+<h2 id="p2-search">2.10 Search an Element</h2>
+<h3>Algorithm</h3>
+<ol class="algo">
+  <li>temp = head se shuru karo</li>
+  <li>Har node mein temp->data == key check karo</li>
+  <li>Mila toh position return karo</li>
+  <li>Nahi mila toh -1 return karo</li>
+</ol>
+
+<pre><span class="cm">/* Search element, returns position or -1 */</span>
+<span class="type">int</span> search(<span class="kw">struct</span> Node *head, <span class="type">int</span> key) {
+    <span class="kw">struct</span> Node *temp = head;
+    <span class="type">int</span> pos = <span class="num">1</span>;
+
+    <span class="kw">while</span>(temp != NULL) {
+        <span class="kw">if</span>(temp->data == key) {
+            printf(<span class="str">"%d found at position %d\n"</span>, key, pos);
+            <span class="kw">return</span> pos;
+        }
+        temp = temp->next;
+        pos++;
+    }
+    printf(<span class="str">"%d not found!\n"</span>, key);
+    <span class="kw">return</span> -<span class="num">1</span>;
+}
+</pre>
+
+<!-- ─── COUNT ─── -->
+<h2 id="p2-count">2.11 Count Nodes</h2>
+<pre><span class="cm">/* Count total nodes — O(n) */</span>
+<span class="type">int</span> countNodes(<span class="kw">struct</span> Node *head) {
+    <span class="kw">struct</span> Node *temp = head;
+    <span class="type">int</span> count = <span class="num">0</span>;
+    <span class="kw">while</span>(temp != NULL) {
+        count++;
+        temp = temp->next;
+    }
+    printf(<span class="str">"Total nodes: %d\n"</span>, count);
+    <span class="kw">return</span> count;
+}
+</pre>
+
+<!-- ─── UPDATE ─── -->
+<h2 id="p2-update">2.12 Update Node Value</h2>
+<pre><span class="cm">/* Update value at given position */</span>
+<span class="kw">void</span> updateNode(<span class="kw">struct</span> Node *head, <span class="type">int</span> pos, <span class="type">int</span> newVal) {
+    <span class="kw">struct</span> Node *temp = head;
+    <span class="type">int</span> i;
+    <span class="kw">for</span>(i = <span class="num">1</span>; i &lt; pos &amp;&amp; temp != NULL; i++) {
+        temp = temp->next;
+    }
+    <span class="kw">if</span>(temp == NULL) {
+        printf(<span class="str">"Invalid position!\n"</span>);
+        <span class="kw">return</span>;
+    }
+    printf(<span class="str">"Updated position %d: %d → %d\n"</span>, pos, temp->data, newVal);
+    temp->data = newVal;
+}
+</pre>
+
+<!-- ─── COMPLETE SLL PROGRAM ─── -->
+<h2>2.13 Complete SLL Program (Turbo C Compatible)</h2>
+<pre><span class="cm">/* ================================================
+   COMPLETE SINGLY LINKED LIST PROGRAM
+   Turbo C / GCC Compatible
+   ================================================ */</span>
+
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+
+<span class="cm">/* Node structure */</span>
+<span class="kw">struct</span> Node {
+    <span class="type">int</span> data;
+    <span class="kw">struct</span> Node *next;
+};
+
+<span class="cm">/* ─── Create Node ─── */</span>
+<span class="kw">struct</span> Node* createNode(<span class="type">int</span> val) {
+    <span class="kw">struct</span> Node *n = (<span class="kw">struct</span> Node*) malloc(<span class="kw">sizeof</span>(<span class="kw">struct</span> Node));
+    n->data = val;
+    n->next = NULL;
+    <span class="kw">return</span> n;
+}
+
+<span class="cm">/* ─── Display ─── */</span>
+<span class="kw">void</span> display(<span class="kw">struct</span> Node *head) {
+    <span class="kw">struct</span> Node *t = head;
+    <span class="kw">if</span>(t == NULL) { printf(<span class="str">"List Empty\n"</span>); <span class="kw">return</span>; }
+    printf(<span class="str">"HEAD->"</span>);
+    <span class="kw">while</span>(t) { printf(<span class="str">"%d->"</span>,t->data); t=t->next; }
+    printf(<span class="str">"NULL\n"</span>);
+}
+
+<span class="cm">/* ─── Insert at Beginning ─── */</span>
+<span class="kw">void</span> insertBeg(<span class="kw">struct</span> Node **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> Node *n = createNode(val);
+    n->next = *head;
+    *head = n;
+}
+
+<span class="cm">/* ─── Insert at End ─── */</span>
+<span class="kw">void</span> insertEnd(<span class="kw">struct</span> Node **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> Node *n = createNode(val), *t = *head;
+    <span class="kw">if</span>(!*head) { *head = n; <span class="kw">return</span>; }
+    <span class="kw">while</span>(t->next) t = t->next;
+    t->next = n;
+}
+
+<span class="cm">/* ─── Insert at Position ─── */</span>
+<span class="kw">void</span> insertPos(<span class="kw">struct</span> Node **head, <span class="type">int</span> val, <span class="type">int</span> pos) {
+    <span class="kw">struct</span> Node *n = createNode(val), *t = *head;
+    <span class="type">int</span> i;
+    <span class="kw">if</span>(pos==<span class="num">1</span>) { n->next=*head; *head=n; <span class="kw">return</span>; }
+    <span class="kw">for</span>(i=<span class="num">1</span>; i&lt;pos-<span class="num">1</span> &amp;&amp; t; i++) t=t->next;
+    <span class="kw">if</span>(!t) { printf(<span class="str">"Invalid pos\n"</span>); <span class="kw">return</span>; }
+    n->next = t->next;
+    t->next = n;
+}
+
+<span class="cm">/* ─── Delete from Beginning ─── */</span>
+<span class="kw">void</span> delBeg(<span class="kw">struct</span> Node **head) {
+    <span class="kw">struct</span> Node *t;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    t = *head;
+    *head = (*head)->next;
+    free(t);
+}
+
+<span class="cm">/* ─── Delete from End ─── */</span>
+<span class="kw">void</span> delEnd(<span class="kw">struct</span> Node **head) {
+    <span class="kw">struct</span> Node *t=*head, *p=NULL;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">if</span>(!t->next) { free(t); *head=NULL; <span class="kw">return</span>; }
+    <span class="kw">while</span>(t->next) { p=t; t=t->next; }
+    p->next = NULL;
+    free(t);
+}
+
+<span class="cm">/* ─── Delete from Position ─── */</span>
+<span class="kw">void</span> delPos(<span class="kw">struct</span> Node **head, <span class="type">int</span> pos) {
+    <span class="kw">struct</span> Node *t=*head, *p=NULL;
+    <span class="type">int</span> i;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">if</span>(pos==<span class="num">1</span>) { *head=t->next; free(t); <span class="kw">return</span>; }
+    <span class="kw">for</span>(i=<span class="num">1</span>; i&lt;pos &amp;&amp; t; i++) { p=t; t=t->next; }
+    <span class="kw">if</span>(!t) { printf(<span class="str">"Invalid pos\n"</span>); <span class="kw">return</span>; }
+    p->next = t->next;
+    free(t);
+}
+
+<span class="cm">/* ─── Search ─── */</span>
+<span class="type">int</span> search(<span class="kw">struct</span> Node *head, <span class="type">int</span> key) {
+    <span class="kw">struct</span> Node *t = head;
+    <span class="type">int</span> pos = <span class="num">1</span>;
+    <span class="kw">while</span>(t) {
+        <span class="kw">if</span>(t->data==key) { printf(<span class="str">"Found at pos %d\n"</span>,pos); <span class="kw">return</span> pos; }
+        t=t->next; pos++;
+    }
+    printf(<span class="str">"Not found\n"</span>); <span class="kw">return</span> -<span class="num">1</span>;
+}
+
+<span class="cm">/* ─── Count ─── */</span>
+<span class="type">int</span> count(<span class="kw">struct</span> Node *head) {
+    <span class="kw">struct</span> Node *t = head;
+    <span class="type">int</span> c = <span class="num">0</span>;
+    <span class="kw">while</span>(t) { c++; t=t->next; }
+    printf(<span class="str">"Count: %d\n"</span>,c);
+    <span class="kw">return</span> c;
+}
+
+<span class="cm">/* ─── Main Menu ─── */</span>
+<span class="type">int</span> main() {
+    <span class="kw">struct</span> Node *head = NULL;
+    <span class="type">int</span> ch, val, pos;
+
+    <span class="kw">do</span> {
+        printf(<span class="str">"\n=== SLL Menu ===\n"</span>);
+        printf(<span class="str">"1.InsertBeg 2.InsertEnd 3.InsertPos\n"</span>);
+        printf(<span class="str">"4.DelBeg    5.DelEnd    6.DelPos\n"</span>);
+        printf(<span class="str">"7.Search    8.Count     9.Display  0.Exit\n"</span>);
+        printf(<span class="str">"Choice: "</span>); scanf(<span class="str">"%d"</span>,&amp;ch);
+
+        <span class="kw">switch</span>(ch) {
+            <span class="kw">case</span> <span class="num">1</span>: printf(<span class="str">"Value: "</span>); scanf(<span class="str">"%d"</span>,&amp;val); insertBeg(&amp;head,val); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">2</span>: printf(<span class="str">"Value: "</span>); scanf(<span class="str">"%d"</span>,&amp;val); insertEnd(&amp;head,val); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">3</span>: printf(<span class="str">"Value Pos: "</span>); scanf(<span class="str">"%d %d"</span>,&amp;val,&amp;pos); insertPos(&amp;head,val,pos); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">4</span>: delBeg(&amp;head); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">5</span>: delEnd(&amp;head); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">6</span>: printf(<span class="str">"Position: "</span>); scanf(<span class="str">"%d"</span>,&amp;pos); delPos(&amp;head,pos); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">7</span>: printf(<span class="str">"Key: "</span>); scanf(<span class="str">"%d"</span>,&amp;val); search(head,val); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">8</span>: count(head); <span class="kw">break</span>;
+            <span class="kw">case</span> <span class="num">9</span>: display(head); <span class="kw">break</span>;
+        }
+    } <span class="kw">while</span>(ch != <span class="num">0</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+</pre>
+
+<hr class="divider">
+<!-- ════════════════════════════════════════════
+     PHASE 3 — DOUBLY LINKED LIST
+═════════════════════════════════════════════ -->
+<div id="phase3" class="phase-header ph3">
+  <div>
+    <div class="phase-num">PHASE 3</div>
+    <div class="phase-title" style="color:var(--phase3)">Doubly Linked List (DLL)</div>
+  </div>
+</div>
+
+<h2 id="p3-def">3.1 Concept — Why Different from SLL?</h2>
+<div class="card concept-card">
+  <div class="card-label lbl-concept">Main Difference</div>
+  <p>SLL mein sirf <strong>ek pointer</strong> hota tha (next). DLL mein <strong>do pointers</strong> hote hain:</p>
+  <ul class="checklist" style="margin-left:1rem">
+    <li><strong>prev</strong> — pichle node ka address</li>
+    <li><strong>next</strong> — agle node ka address</li>
+  </ul>
+  <p style="margin-top:.6rem">Iska matlab: aage bhi ja sakte ho, peeche bhi. Like a two-way train!</p>
+</div>
+
+<div class="visual">
+<span class="label">DLL Node:</span>
+  ┌──────┬──────┬──────┐
+  │ PREV │ DATA │ NEXT │
+  │  ◄── │  20  │ ──►  │
+  └──────┴──────┴──────┘
+
+<span class="label">DLL (3 nodes):</span>
+
+  NULL ←──┬──────┬──→ ←──┬──────┬──→ ←──┬──────┬──→ NULL
+          │  10  │         │  20  │         │  30  │
+  NULL ←  [prev|data|next] [prev|data|next] [prev|data|next] → NULL
+
+  HEAD=Node10,    Node10.prev=NULL,  Node10.next=Node20
+                  Node20.prev=Node10, Node20.next=Node30
+                  Node30.prev=Node20, Node30.next=NULL
+</div>
+
+<h3>Node Structure in C</h3>
+<pre><span class="cm">/* DLL Node Structure */</span>
+<span class="kw">struct</span> DNode {
+    <span class="type">int</span> data;
+    <span class="kw">struct</span> DNode *prev;   <span class="cm">// pichle node ka address</span>
+    <span class="kw">struct</span> DNode *next;   <span class="cm">// agle node ka address</span>
+};
+</pre>
+
+<!-- ─── DLL CREATE + DISPLAY ─── -->
+<h2 id="p3-create">3.2 Create DLL Node</h2>
+<pre><span class="kw">struct</span> DNode* createDNode(<span class="type">int</span> val) {
+    <span class="kw">struct</span> DNode *n = (<span class="kw">struct</span> DNode*) malloc(<span class="kw">sizeof</span>(<span class="kw">struct</span> DNode));
+    n->data = val;
+    n->prev = NULL;
+    n->next = NULL;
+    <span class="kw">return</span> n;
+}
+</pre>
+
+<h2 id="p3-display">3.3 Display DLL (Forward + Backward)</h2>
+<pre><span class="cm">/* Forward traversal */</span>
+<span class="kw">void</span> displayForward(<span class="kw">struct</span> DNode *head) {
+    <span class="kw">struct</span> DNode *t = head;
+    printf(<span class="str">"NULL &lt;=&gt; "</span>);
+    <span class="kw">while</span>(t) {
+        printf(<span class="str">"%d &lt;=&gt; "</span>, t->data);
+        <span class="kw">if</span>(t->next == NULL) <span class="kw">break</span>;  <span class="cm">// last node save karo</span>
+        t = t->next;
+    }
+    printf(<span class="str">"NULL  [Forward]\n"</span>);
+
+    <span class="cm">/* Backward traversal (t is now last node) */</span>
+    printf(<span class="str">"NULL &lt;=&gt; "</span>);
+    <span class="kw">while</span>(t) {
+        printf(<span class="str">"%d &lt;=&gt; "</span>, t->data);
+        t = t->prev;
+    }
+    printf(<span class="str">"NULL  [Backward]\n"</span>);
+}
+</pre>
+
+<!-- ─── DLL INSERT ─── -->
+<h2 id="p3-ins">3.4 DLL Insert Operations</h2>
+
+<h3>Insert at Beginning</h3>
+<div class="visual">
+<span class="label">Insert 5 at beginning of [10 ↔ 20 ↔ 30]:</span>
+
+  newNode: [NULL | 5 | NULL]
+  Step 1: newNode->next = head        →  [NULL | 5 | →10]
+  Step 2: head->prev = newNode        →  Node10.prev points to Node5
+  Step 3: head = newNode              →  [NULL | 5 | →10] ↔ [5← | 10 | →20] ...
+</div>
+
+<pre><span class="cm">/* DLL Insert at Beginning */</span>
+<span class="kw">void</span> dllInsertBeg(<span class="kw">struct</span> DNode **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> DNode *n = createDNode(val);
+    <span class="kw">if</span>(*head != NULL) {
+        n->next = *head;
+        (*head)->prev = n;   <span class="cm">// old head ka prev update karo</span>
+    }
+    *head = n;
+}
+</pre>
+
+<h3>Insert at End</h3>
+<pre><span class="cm">/* DLL Insert at End */</span>
+<span class="kw">void</span> dllInsertEnd(<span class="kw">struct</span> DNode **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> DNode *n = createDNode(val), *t = *head;
+    <span class="kw">if</span>(!*head) { *head = n; <span class="kw">return</span>; }
+    <span class="kw">while</span>(t->next) t = t->next;  <span class="cm">// last node tak jao</span>
+    t->next = n;
+    n->prev = t;              <span class="cm">// prev pointer set karo ← IMPORTANT</span>
+}
+</pre>
+
+<h3>Insert at Position</h3>
+<pre><span class="cm">/* DLL Insert at Position */</span>
+<span class="kw">void</span> dllInsertPos(<span class="kw">struct</span> DNode **head, <span class="type">int</span> val, <span class="type">int</span> pos) {
+    <span class="kw">struct</span> DNode *n = createDNode(val), *t = *head;
+    <span class="type">int</span> i;
+    <span class="kw">if</span>(pos == <span class="num">1</span>) { dllInsertBeg(head, val); <span class="kw">return</span>; }
+    <span class="kw">for</span>(i=<span class="num">1</span>; i&lt;pos-<span class="num">1</span> &amp;&amp; t; i++) t = t->next;
+    <span class="kw">if</span>(!t) { printf(<span class="str">"Invalid pos\n"</span>); <span class="kw">return</span>; }
+    n->next = t->next;
+    n->prev = t;
+    <span class="kw">if</span>(t->next) t->next->prev = n;  <span class="cm">// agle node ka prev update karo</span>
+    t->next = n;
+}
+</pre>
+
+<!-- ─── DLL DELETE ─── -->
+<h2 id="p3-del">3.5 DLL Delete Operations</h2>
+<pre><span class="cm">/* DLL Delete from Beginning */</span>
+<span class="kw">void</span> dllDelBeg(<span class="kw">struct</span> DNode **head) {
+    <span class="kw">struct</span> DNode *t;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    t = *head;
+    *head = (*head)->next;
+    <span class="kw">if</span>(*head) (*head)->prev = NULL;  <span class="cm">// naye head ka prev = NULL</span>
+    free(t);
+}
+
+<span class="cm">/* DLL Delete from End */</span>
+<span class="kw">void</span> dllDelEnd(<span class="kw">struct</span> DNode **head) {
+    <span class="kw">struct</span> DNode *t = *head;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">if</span>(!t->next) { free(t); *head=NULL; <span class="kw">return</span>; }
+    <span class="kw">while</span>(t->next) t = t->next;  <span class="cm">// last node</span>
+    t->prev->next = NULL;        <span class="cm">// pehle wale ka next = NULL</span>
+    free(t);
+}
+
+<span class="cm">/* DLL Delete from Position */</span>
+<span class="kw">void</span> dllDelPos(<span class="kw">struct</span> DNode **head, <span class="type">int</span> pos) {
+    <span class="kw">struct</span> DNode *t = *head;
+    <span class="type">int</span> i;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">if</span>(pos==<span class="num">1</span>) { dllDelBeg(head); <span class="kw">return</span>; }
+    <span class="kw">for</span>(i=<span class="num">1</span>; i&lt;pos &amp;&amp; t; i++) t=t->next;
+    <span class="kw">if</span>(!t) { printf(<span class="str">"Invalid pos\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">if</span>(t->prev) t->prev->next = t->next;  <span class="cm">// prev node ka next update</span>
+    <span class="kw">if</span>(t->next) t->next->prev = t->prev;  <span class="cm">// next node ka prev update</span>
+    free(t);
+}
+</pre>
+
+<div class="card warn-card">
+  <div class="card-label lbl-warn">DLL mein Most Common Mistake</div>
+  <p>Students sirf <code>next</code> update karte hain, <code>prev</code> bhool jaate hain. DLL mein <strong>dono pointers update karne zaroori hain</strong> — insertion aur deletion dono mein.</p>
+</div>
+
+<hr class="divider">
+<!-- ════════════════════════════════════════════
+     PHASE 4 — CIRCULAR LINKED LIST
+═════════════════════════════════════════════ -->
+<div id="phase4" class="phase-header ph4">
+  <div>
+    <div class="phase-num">PHASE 4</div>
+    <div class="phase-title" style="color:var(--phase4)">Circular Linked List (CLL)</div>
+  </div>
+</div>
+
+<h2 id="p4-def">4.1 Concept</h2>
+<div class="card concept-card">
+  <div class="card-label lbl-concept">Key Idea</div>
+  <p>CLL mein aakhri node ka <code>next</code> pointer NULL ki jagah <strong>pehle node (HEAD) ki taraf point karta hai</strong>. Ek circle ban jaata hai!</p>
+  <p>Real-life analogy: <strong>Merry-go-round</strong> — jab last seat ke baad, phir pehli seat aati hai. Ya <strong>round-robin scheduling</strong> — OS processes ko baari baari turn deta hai.</p>
+</div>
+
+<div class="visual">
+<span class="label">CLL Visual (3 nodes):</span>
+
+         HEAD
+          │
+          ▼
+  ┌───────────┐     ┌───────────┐     ┌───────────┐
+  │  10 │  ●──┼────►│  20 │  ●──┼────►│  30 │  ●──┼──┐
+  └───────────┘     └───────────┘     └───────────┘  │
+       ▲                                              │
+       └──────────────────────────────────────────────┘
+                   Last node points back to HEAD!
+</div>
+
+<div class="card warn-card">
+  <div class="card-label lbl-warn">SLL vs CLL Difference</div>
+  <p>SLL: Last node → NULL &nbsp;|&nbsp; CLL: Last node → HEAD (first node)</p>
+  <p>CLL mein traversal stop karna: <code>while(temp->next != head)</code> condition use karo, otherwise infinite loop!</p>
+</div>
+
+<h2 id="p4-ops">4.2 CLL Operations — Complete Code</h2>
+
+<pre><span class="cm">/* ================================================
+   CIRCULAR LINKED LIST — COMPLETE PROGRAM
+   ================================================ */</span>
+
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+
+<span class="kw">struct</span> CNode {
+    <span class="type">int</span> data;
+    <span class="kw">struct</span> CNode *next;
+};
+
+<span class="cm">/* Create node */</span>
+<span class="kw">struct</span> CNode* createCNode(<span class="type">int</span> val) {
+    <span class="kw">struct</span> CNode *n = (<span class="kw">struct</span> CNode*) malloc(<span class="kw">sizeof</span>(<span class="kw">struct</span> CNode));
+    n->data = val;
+    n->next = n;   <span class="cm">// khud ko point karta hai (single element CLL)</span>
+    <span class="kw">return</span> n;
+}
+
+<span class="cm">/* Display CLL */</span>
+<span class="kw">void</span> displayCLL(<span class="kw">struct</span> CNode *head) {
+    <span class="kw">struct</span> CNode *t;
+    <span class="kw">if</span>(!head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    t = head;
+    printf(<span class="str">"HEAD->"</span>);
+    <span class="kw">do</span> {
+        printf(<span class="str">"%d->"</span>, t->data);
+        t = t->next;
+    } <span class="kw">while</span>(t != head);   <span class="cm">// head pe wapas aao toh rukna</span>
+    printf(<span class="str">"(back to HEAD)\n"</span>);
+}
+
+<span class="cm">/* Insert at Beginning */</span>
+<span class="kw">void</span> cllInsertBeg(<span class="kw">struct</span> CNode **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> CNode *n = createCNode(val), *t;
+    <span class="kw">if</span>(!*head) { *head = n; <span class="kw">return</span>; }
+    t = *head;
+    <span class="kw">while</span>(t->next != *head) t = t->next;  <span class="cm">// last node dhundo</span>
+    n->next = *head;    <span class="cm">// naya node → old head</span>
+    t->next = n;        <span class="cm">// last node → naya node</span>
+    *head = n;          <span class="cm">// head update</span>
+}
+
+<span class="cm">/* Insert at End */</span>
+<span class="kw">void</span> cllInsertEnd(<span class="kw">struct</span> CNode **head, <span class="type">int</span> val) {
+    <span class="kw">struct</span> CNode *n = createCNode(val), *t;
+    <span class="kw">if</span>(!*head) { *head = n; n->next = n; <span class="kw">return</span>; }
+    t = *head;
+    <span class="kw">while</span>(t->next != *head) t = t->next;  <span class="cm">// last node</span>
+    t->next = n;      <span class="cm">// last → naya</span>
+    n->next = *head;  <span class="cm">// naya → head (circle close karo!)</span>
+}
+
+<span class="cm">/* Delete from Beginning */</span>
+<span class="kw">void</span> cllDelBeg(<span class="kw">struct</span> CNode **head) {
+    <span class="kw">struct</span> CNode *t = *head, *last;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">if</span>(t->next == t) { free(t); *head=NULL; <span class="kw">return</span>; }  <span class="cm">// single node</span>
+    last = *head;
+    <span class="kw">while</span>(last->next != *head) last = last->next;  <span class="cm">// last node</span>
+    *head = (*head)->next;   <span class="cm">// head aage badhao</span>
+    last->next = *head;      <span class="cm">// last → new head (circle maintain)</span>
+    free(t);
+}
+
+<span class="cm">/* Delete from End */</span>
+<span class="kw">void</span> cllDelEnd(<span class="kw">struct</span> CNode **head) {
+    <span class="kw">struct</span> CNode *t = *head, *prev = NULL;
+    <span class="kw">if</span>(!*head) { printf(<span class="str">"Empty\n"</span>); <span class="kw">return</span>; }
+    <span class="kw">if</span>(t->next == t) { free(t); *head=NULL; <span class="kw">return</span>; }
+    <span class="kw">while</span>(t->next != *head) { prev=t; t=t->next; }
+    prev->next = *head;  <span class="cm">// prev → head (circle close)</span>
+    free(t);
+}
+
+<span class="type">int</span> main() {
+    <span class="kw">struct</span> CNode *head = NULL;
+    cllInsertEnd(&amp;head, <span class="num">10</span>);
+    cllInsertEnd(&amp;head, <span class="num">20</span>);
+    cllInsertEnd(&amp;head, <span class="num">30</span>);
+    displayCLL(head);
+    cllInsertBeg(&amp;head, <span class="num">5</span>);
+    displayCLL(head);
+    cllDelBeg(&amp;head);
+    displayCLL(head);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+</pre>
+
+<hr class="divider">
+<!-- ════════════════════════════════════════════
+     PHASE 5 — COMPARISON
+═════════════════════════════════════════════ -->
+<div id="phase5" class="phase-header ph5">
+  <div>
+    <div class="phase-num">PHASE 5</div>
+    <div class="phase-title" style="color:var(--phase5)">Comparison — SLL vs DLL vs CLL</div>
+  </div>
+</div>
+
+<h2 id="p5-table">5.1 Comparison Table</h2>
+<table class="comp-table">
+  <tr>
+    <th>Feature</th>
+    <th>SLL</th>
+    <th>DLL</th>
+    <th>CLL</th>
+  </tr>
+  <tr>
+    <td>Traversal direction</td>
+    <td>Forward only</td>
+    <td>Both directions</td>
+    <td>Forward (circular)</td>
+  </tr>
+  <tr>
+    <td>Pointers per node</td>
+    <td>1 (next)</td>
+    <td>2 (prev + next)</td>
+    <td>1 (next)</td>
+  </tr>
+  <tr>
+    <td>Memory per node</td>
+    <td class="yes">Less</td>
+    <td class="no">More</td>
+    <td class="yes">Less</td>
+  </tr>
+  <tr>
+    <td>Reverse traversal</td>
+    <td class="no">Not possible</td>
+    <td class="yes">Possible</td>
+    <td class="no">Not directly</td>
+  </tr>
+  <tr>
+    <td>Last node points to</td>
+    <td>NULL</td>
+    <td>NULL</td>
+    <td>HEAD (first node)</td>
+  </tr>
+  <tr>
+    <td>Delete last node</td>
+    <td class="partial">O(n) — need prev</td>
+    <td class="yes">O(1) — use prev ptr</td>
+    <td class="partial">O(n)</td>
+  </tr>
+  <tr>
+    <td>Complexity of code</td>
+    <td class="yes">Simple</td>
+    <td class="no">More complex</td>
+    <td>Medium</td>
+  </tr>
+  <tr>
+    <td>Use case</td>
+    <td>Simple lists, stacks</td>
+    <td>Browser history, undo/redo</td>
+    <td>OS scheduling, playlists</td>
+  </tr>
+</table>
+
+<h2 id="p5-complexity">5.2 Time Complexity Summary</h2>
+<table class="comp-table">
+  <tr>
+    <th>Operation</th>
+    <th>SLL</th>
+    <th>DLL</th>
+    <th>CLL</th>
+    <th>Array (comparison)</th>
+  </tr>
+  <tr><td>Insert at beginning</td><td class="yes">O(1)</td><td class="yes">O(1)</td><td>O(n)*</td><td class="no">O(n)</td></tr>
+  <tr><td>Insert at end</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(1) amortized</td></tr>
+  <tr><td>Delete from beginning</td><td class="yes">O(1)</td><td class="yes">O(1)</td><td>O(n)*</td><td class="no">O(n)</td></tr>
+  <tr><td>Delete from end</td><td>O(n)</td><td class="yes">O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+  <tr><td>Search</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+  <tr><td>Access by index</td><td class="no">O(n)</td><td class="no">O(n)</td><td class="no">O(n)</td><td class="yes">O(1)</td></tr>
+</table>
+<p style="font-size:13px;color:var(--muted)">* CLL insert at beg is O(n) because we need to update last node's pointer to new head. With a tail pointer, it becomes O(1).</p>
+
+<hr class="divider">
+<!-- ════════════════════════════════════════════
+     PHASE 6 — EXAM PREPARATION
+═════════════════════════════════════════════ -->
+<div id="phase6" class="phase-header ph6">
+  <div>
+    <div class="phase-num">PHASE 6</div>
+    <div class="phase-title" style="color:var(--phase6)">Exam Preparation</div>
+  </div>
+</div>
+
+<h2 id="p6-imp">6.1 Important Questions</h2>
+
+<div class="card exam-card">
+  <div class="card-label lbl-exam">5-Mark Questions</div>
+  <ol style="margin-left:1.5rem;line-height:2.4;font-size:14px">
+    <li>Define linked list. Compare it with arrays. Give advantages and disadvantages.</li>
+    <li>Draw the structure of a node in SLL and DLL with diagram.</li>
+    <li>Write an algorithm to insert a node at the beginning of SLL.</li>
+    <li>Write a C function to delete a node from the end of a singly linked list.</li>
+    <li>What is circular linked list? How is it different from SLL? Draw a diagram.</li>
+    <li>Write a function to count the number of nodes in a linked list.</li>
+    <li>What is the role of NULL in linked list?</li>
+    <li>Explain dynamic memory allocation with respect to linked list. What is malloc()?</li>
+  </ol>
+</div>
+
+<div class="card exam-card">
+  <div class="card-label lbl-exam">10-Mark Questions</div>
+  <ol style="margin-left:1.5rem;line-height:2.4;font-size:14px">
+    <li>Write a complete C program to implement SLL with insert at beginning, end, and position; delete from beginning, end, and position; search and display.</li>
+    <li>Explain DLL with node structure, diagram, and implement insert and delete at beginning and end.</li>
+    <li>Write a C program to implement CLL. Explain with proper diagrams how circular linking is maintained during insert and delete.</li>
+    <li>Compare SLL, DLL, and CLL with respect to memory usage, traversal, insertion, deletion, and real-life applications.</li>
+  </ol>
+</div>
+
+<h2 id="p6-viva">6.2 Viva Questions</h2>
+
+<div class="viva-q">Q: What is a linked list?
+  <div class="viva-a">→ A linear data structure where elements (nodes) are stored at random memory locations and connected using pointers.</div>
+</div>
+<div class="viva-q">Q: What are the two parts of a SLL node?
+  <div class="viva-a">→ data (stores value) and next (stores address of next node)</div>
+</div>
+<div class="viva-q">Q: What does NULL mean in linked list?
+  <div class="viva-a">→ NULL means the end of list — no further node. It is a pointer value of 0/zero.</div>
+</div>
+<div class="viva-q">Q: Why do we use double pointer (Node **head) in insert/delete functions?
+  <div class="viva-a">→ Because we may need to change head itself. Single pointer only gives a local copy; changes won't reflect in main(). Double pointer lets us modify the original head.</div>
+</div>
+<div class="viva-q">Q: What is the time complexity of inserting at the beginning of SLL?
+  <div class="viva-a">→ O(1) — just update two pointers, no traversal needed.</div>
+</div>
+<div class="viva-q">Q: How is DLL different from SLL?
+  <div class="viva-a">→ DLL has two pointers: prev and next. It allows bidirectional traversal. SLL has only next pointer — forward traversal only.</div>
+</div>
+<div class="viva-q">Q: How does CLL differ from SLL?
+  <div class="viva-a">→ In CLL, last node's next points back to head (first node) instead of NULL. This creates a circular structure.</div>
+</div>
+<div class="viva-q">Q: What is malloc() and why is it used in linked list?
+  <div class="viva-a">→ malloc() dynamically allocates memory at runtime from the heap. Linked lists need dynamic memory since size is not fixed at compile time.</div>
+</div>
+<div class="viva-q">Q: What happens if we forget to call free() after deleting a node?
+  <div class="viva-a">→ Memory leak occurs. The memory remains allocated but is no longer accessible, causing inefficient memory usage over time.</div>
+</div>
+<div class="viva-q">Q: Can we access the 5th element of a linked list directly?
+  <div class="viva-a">→ No. Linked list does not support random access. We must traverse from head — O(n) time. Unlike arrays which support O(1) index access.</div>
+</div>
+<div class="viva-q">Q: What is the advantage of DLL over SLL?
+  <div class="viva-a">→ Backward traversal is possible, deletion of a given node is easier (no need for prev pointer tracking), and browser history/undo-redo can be implemented.</div>
+</div>
+<div class="viva-q">Q: Why is CLL useful?
+  <div class="viva-a">→ Useful in round-robin scheduling (OS), circular playlists, multiplayer games (turn-by-turn), and buffer implementations where we cycle through elements continuously.</div>
+</div>
+
+<h2 id="p6-mcq">6.3 MCQs (25 Questions)</h2>
+
+<div class="mcq">
+  <div class="mcq-q">1. Which field in a SLL node stores the address of the next node?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) data</div><div class="mcq-opt">B) next</div>
+    <div class="mcq-opt">C) prev</div><div class="mcq-opt">D) link</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) next</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">2. Time complexity of inserting a node at the beginning of SLL is:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) O(n)</div><div class="mcq-opt">B) O(log n)</div>
+    <div class="mcq-opt">C) O(1)</div><div class="mcq-opt">D) O(n²)</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) O(1)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">3. In a DLL, each node has how many pointers?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) 1</div><div class="mcq-opt">B) 2</div>
+    <div class="mcq-opt">C) 3</div><div class="mcq-opt">D) 4</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) 2 (prev and next)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">4. In a CLL, the last node's next pointer points to:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) NULL</div><div class="mcq-opt">B) Itself</div>
+    <div class="mcq-opt">C) First node</div><div class="mcq-opt">D) Second node</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) First node (HEAD)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">5. Which function is used to dynamically allocate memory in C?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) alloc()</div><div class="mcq-opt">B) new()</div>
+    <div class="mcq-opt">C) malloc()</div><div class="mcq-opt">D) create()</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) malloc()</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">6. What does the HEAD pointer represent?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Last node</div><div class="mcq-opt">B) Middle node</div>
+    <div class="mcq-opt">C) First node</div><div class="mcq-opt">D) Any node</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) First node (entry point of list)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">7. What is the main advantage of linked list over array?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Faster access</div><div class="mcq-opt">B) Less memory</div>
+    <div class="mcq-opt">C) Dynamic size</div><div class="mcq-opt">D) Random access</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) Dynamic size</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">8. Searching in a linked list has time complexity:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) O(1)</div><div class="mcq-opt">B) O(log n)</div>
+    <div class="mcq-opt">C) O(n)</div><div class="mcq-opt">D) O(n log n)</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) O(n)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">9. Which operator is used to access members of a structure through pointer?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) .</div><div class="mcq-opt">B) -></div>
+    <div class="mcq-opt">C) *</div><div class="mcq-opt">D) &amp;</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) -> (arrow operator)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">10. What is stored in the last node of a SLL?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) 0</div><div class="mcq-opt">B) -1</div>
+    <div class="mcq-opt">C) Address of first node</div><div class="mcq-opt">D) NULL</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: D) NULL</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">11. Which of the following supports backward traversal?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) SLL</div><div class="mcq-opt">B) DLL</div>
+    <div class="mcq-opt">C) CLL</div><div class="mcq-opt">D) Array</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) DLL</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">12. If head == NULL, it means:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) List has 1 node</div><div class="mcq-opt">B) List is full</div>
+    <div class="mcq-opt">C) List is empty</div><div class="mcq-opt">D) Error</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) List is empty</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">13. Which memory area does malloc() allocate from?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Stack</div><div class="mcq-opt">B) ROM</div>
+    <div class="mcq-opt">C) Heap</div><div class="mcq-opt">D) Register</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) Heap</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">14. To pass head pointer so that it can be modified inside function, we use:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Node *head</div><div class="mcq-opt">B) Node head</div>
+    <div class="mcq-opt">C) Node **head</div><div class="mcq-opt">D) int *head</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) Node **head (pointer to pointer)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">15. CLL is commonly used in:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Binary search</div><div class="mcq-opt">B) Round-robin scheduling</div>
+    <div class="mcq-opt">C) Sorting</div><div class="mcq-opt">D) Recursion</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) Round-robin scheduling</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">16. In CLL, traversal loop condition should be:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) temp != NULL</div><div class="mcq-opt">B) temp->next != NULL</div>
+    <div class="mcq-opt">C) temp != head</div><div class="mcq-opt">D) temp->data != 0</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) temp != head (using do-while)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">17. Linked list does NOT support:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Insertion</div><div class="mcq-opt">B) Deletion</div>
+    <div class="mcq-opt">C) Random access</div><div class="mcq-opt">D) Traversal</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) Random access (no index-based O(1) access)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">18. Which header file is needed for malloc() in C?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) stdio.h</div><div class="mcq-opt">B) string.h</div>
+    <div class="mcq-opt">C) stdlib.h</div><div class="mcq-opt">D) malloc.h</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) stdlib.h</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">19. What does free(ptr) do?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Zeros the memory</div><div class="mcq-opt">B) Deallocates heap memory</div>
+    <div class="mcq-opt">C) Frees stack memory</div><div class="mcq-opt">D) Resets pointer to NULL</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) Deallocates previously malloc'd heap memory</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">20. Deleting the last node of DLL is __ compared to SLL:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Harder</div><div class="mcq-opt">B) Same</div>
+    <div class="mcq-opt">C) Easier</div><div class="mcq-opt">D) Not possible</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) Easier — DLL has prev pointer so no need for extra traversal to find prev node</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">21. A SLL with only one node has its next pointer set to:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Itself</div><div class="mcq-opt">B) 0</div>
+    <div class="mcq-opt">C) NULL</div><div class="mcq-opt">D) head</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) NULL</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">22. In DLL, the prev pointer of the first (head) node is:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Points to last node</div><div class="mcq-opt">B) Points to itself</div>
+    <div class="mcq-opt">C) NULL</div><div class="mcq-opt">D) 0</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) NULL</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">23. Application of DLL is:</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Stack using array</div><div class="mcq-opt">B) Browser back/forward</div>
+    <div class="mcq-opt">C) Binary search tree</div><div class="mcq-opt">D) Bubble sort</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) Browser history (back and forward navigation)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">24. sizeof(struct Node) where Node has int data + pointer next returns (on 64-bit system):</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) 4 bytes</div><div class="mcq-opt">B) 8 bytes</div>
+    <div class="mcq-opt">C) 12 bytes</div><div class="mcq-opt">D) 16 bytes</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: C) 12 bytes (4 for int + 8 for pointer on 64-bit)</div>
+</div>
+
+<div class="mcq">
+  <div class="mcq-q">25. Which traversal is NOT directly possible in SLL?</div>
+  <div class="mcq-opts">
+    <div class="mcq-opt">A) Forward traversal</div><div class="mcq-opt">B) Backward traversal</div>
+    <div class="mcq-opt">C) Counting nodes</div><div class="mcq-opt">D) Searching</div>
+  </div>
+  <div class="mcq-ans">✓ Answer: B) Backward traversal (no prev pointer in SLL)</div>
+</div>
+
+<h2 id="p6-mistakes">6.4 Common Mistakes Students Make</h2>
+
+<div class="card warn-card">
+  <div class="card-label lbl-warn">Top 10 Mistakes — Don't Repeat These!</div>
+  <ol style="margin-left:1.5rem;line-height:2.5;font-size:14px">
+    <li><strong>malloc() check skip karna</strong> — Always check if malloc returns NULL before using the pointer.</li>
+    <li><strong>Insert mein order galat karna</strong> — In insertAtBeginning: FIRST set newNode->next = head, THEN update head = newNode. Never reverse.</li>
+    <li><strong>free() bhool jana</strong> — After deleting a node, always free(temp) to avoid memory leak.</li>
+    <li><strong>temp pointer use nahi karna</strong> — Never move head directly during traversal. Use a separate temp pointer.</li>
+    <li><strong>DLL mein prev update bhool jana</strong> — DLL operations mein both prev aur next dono update karne hote hain.</li>
+    <li><strong>CLL mein NULL check karna</strong> — In CLL traversal, condition should be <code>temp != head</code>, NOT <code>temp != NULL</code> (will cause infinite loop).</li>
+    <li><strong>Single pointer pass karna instead of **</strong> — Jab bhi head update ho sakta hai, use Node **head, not Node *head.</li>
+    <li><strong>Invalid position handle nahi karna</strong> — Always check if position is valid before traversal.</li>
+    <li><strong>Empty list check skip karna</strong> — Always handle the case where head == NULL before any operation.</li>
+    <li><strong>Single node case alag nahi karna</strong> — When list has only one node, deletion requires special handling (head = NULL).</li>
+  </ol>
+</div>
+
+<!-- SUMMARY -->
+<div style="margin-top:3rem; padding:2rem; background:var(--bg2); border:1px solid var(--border); border-radius:16px; text-align:center;">
+  <div style="font-size:32px; margin-bottom:.5rem;">🎓</div>
+  <div style="font-size:20px; font-weight:900; color:var(--accent); margin-bottom:.5rem;">You've completed the full Linked List journey!</div>
+  <div style="color:var(--muted); font-size:14px; max-width:500px; margin:0 auto;">Foundation → SLL → DLL → CLL → Comparison → Exam Prep<br>Practice the code daily. Write it from memory. You're exam-ready! 💪</div>
+  <div style="margin-top:1.5rem; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+    <span class="badge b1">Phase 1 ✓</span>
+    <span class="badge b2">Phase 2 ✓</span>
+    <span class="badge b3">Phase 3 ✓</span>
+    <span class="badge b4">Phase 4 ✓</span>
+    <span class="badge b5">Phase 5 ✓</span>
+    <span class="badge b6">Phase 6 ✓</span>
+  </div>
+</div>
+
+</main>
+
+<script>
+const links = document.querySelectorAll('#sidebar nav a:not(.phase)');
+const sections = [];
+links.forEach(a => {
+  const id = a.getAttribute('href').slice(1);
+  const el = document.getElementById(id);
+  if(el) sections.push({el, a});
+});
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 100;
+  let cur = sections[0];
+  sections.forEach(s => { if(s.el.offsetTop <= y) cur = s; });
+  links.forEach(a => a.classList.remove('active'));
+  if(cur) cur.a.classList.add('active');
+});
+</script>
+
+</body>
+</html>
